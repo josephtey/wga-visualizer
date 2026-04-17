@@ -90,19 +90,28 @@ previously-seen range is instant. Max query range is 20 Mb per call.
 
 There are additional `/api/variants`, `/api/variant_sequence`, and
 `/api/variant_context` endpoints powering the variant viewer. They
-depend on three files that live in the original `evo3-post-training`
-checkout; this repo symlinks them in rather than copying (the hg38
-FASTA alone is 3.2 GB):
+depend on four files (hg38 FASTA + .fai, plus two variant parquets)
+that are too large / too specific to commit. They live on large_storage
+alongside the WGA parquet index, and the repo symlinks them in:
 
 ```
-evoeval/reference/hg38.fa                          → ../evo3-post-training/evoeval/reference/hg38.fa
-evoeval/reference/hg38.fa.fai                      → ../evo3-post-training/evoeval/reference/hg38.fa.fai
-evoeval/datasets/gpn_star/cosmic.parquet           → ../evo3-post-training/evoeval/datasets/gpn_star/cosmic.parquet
-data/filtered_datasets/easy_clinvar_missense_snv.parquet → ../evo3-post-training/data/filtered_datasets/easy_clinvar_missense_snv.parquet
+evoeval/reference/hg38.fa                                → /large_storage/hsulab/joetey/datasets/visualizer_assets/hg38.fa
+evoeval/reference/hg38.fa.fai                            → /large_storage/hsulab/joetey/datasets/visualizer_assets/hg38.fa.fai
+evoeval/datasets/gpn_star/cosmic.parquet                 → /large_storage/hsulab/joetey/datasets/visualizer_assets/cosmic.parquet
+data/filtered_datasets/easy_clinvar_missense_snv.parquet → /large_storage/hsulab/joetey/datasets/visualizer_assets/easy_clinvar_missense_snv.parquet
 ```
 
-If you move or rename the `evo3-post-training` directory, re-create
-these symlinks to point at the new location.
+After cloning on a machine that has access to `/large_storage/...`,
+recreate them with:
+
+```bash
+mkdir -p evoeval/reference evoeval/datasets/gpn_star data/filtered_datasets
+ASSETS=/large_storage/hsulab/joetey/datasets/visualizer_assets
+ln -sf $ASSETS/hg38.fa                          evoeval/reference/hg38.fa
+ln -sf $ASSETS/hg38.fa.fai                      evoeval/reference/hg38.fa.fai
+ln -sf $ASSETS/cosmic.parquet                   evoeval/datasets/gpn_star/cosmic.parquet
+ln -sf $ASSETS/easy_clinvar_missense_snv.parquet data/filtered_datasets/easy_clinvar_missense_snv.parquet
+```
 
 ## Using it
 
